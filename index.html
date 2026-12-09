@@ -8,7 +8,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#090e1a">
     <meta name="apple-mobile-web-app-title" content="Chaudière">
-    <link rel="apple-touch-icon" sizes="180x180" href="chaudiere.png?v=1">
     <style>
         :root {
             --bg-dark: #090e1a;
@@ -96,7 +95,7 @@
 
         .card {
             border-radius: 20px;
-            padding: 13px 13px;
+            padding: 13px 12px;
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.14);
@@ -107,7 +106,7 @@
             flex-direction: column;
             justify-content: space-between;
             min-width: 0;
-            min-height: 164px;
+            min-height: 172px;
         }
 
         .card-full {
@@ -177,11 +176,14 @@
             font-size: 15px;
         }
 
+        /* Zone centrale : chiffre de réglage + badge Plage Optimale dédié dessous */
         .card-setting-container {
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: 14px 0 10px 0;
+            gap: 7px;
+            padding: 12px 0 8px 0;
         }
 
         .card-setting {
@@ -201,39 +203,63 @@
 
         .card-footer {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             justify-content: space-between;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
             min-height: 24px;
         }
 
         .water-temp {
             color: var(--text-secondary);
-            font-size: 13px;
+            font-size: clamp(11px, 3vw, 13px);
             font-weight: 500;
+            white-space: nowrap;
         }
 
         .card-full .water-temp {
             font-size: 15px;
         }
 
+        /* Pastille Entretien en bas à droite des pavés PM */
+        .entretien-pill {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.11);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: rgba(255, 255, 255, 0.9);
+            padding: 2px 7px;
+            border-radius: 10px;
+            font-size: clamp(9.5px, 2.6vw, 11px);
+            font-weight: 600;
+            letter-spacing: -0.1px;
+            white-space: nowrap;
+            transition: opacity 0.25s ease;
+        }
+
+        .entretien-pill.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Badge Plage Optimale centré sous le chiffre de réglage */
         .badge {
             display: inline-flex;
             align-items: center;
             background: linear-gradient(180deg, #34c759 0%, #249f43 100%);
             color: #ffffff;
-            padding: 3px 8px;
+            padding: 3px 9px;
             border-radius: 12px;
             font-size: 10px;
             font-weight: 600;
             box-shadow: 0 3px 10px rgba(46, 184, 92, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.3);
             transition: opacity 0.25s ease, transform 0.25s ease;
+            white-space: nowrap;
         }
 
         .card-full .badge {
-            padding: 5px 12px;
-            font-size: 12px;
+            padding: 4px 12px;
+            font-size: 11.5px;
         }
 
         .badge.hidden {
@@ -385,10 +411,10 @@
             </div>
             <div class="card-setting-container">
                 <div class="card-setting" id="setting-today-matin">--</div>
+                <span class="badge hidden" id="badge-today-matin">Plage Optimale</span>
             </div>
             <div class="card-footer">
                 <span class="water-temp" id="water-today-matin">Eau --°C</span>
-                <span class="badge hidden" id="badge-today-matin">Plage Optimale</span>
             </div>
         </div>
 
@@ -407,10 +433,11 @@
             </div>
             <div class="card-setting-container">
                 <div class="card-setting" id="setting-today-aprem">--</div>
+                <span class="badge hidden" id="badge-today-aprem">Plage Optimale</span>
             </div>
             <div class="card-footer">
                 <span class="water-temp" id="water-today-aprem">Eau --°C</span>
-                <span class="badge hidden" id="badge-today-aprem">Plage Optimale</span>
+                <span class="entretien-pill hidden" id="entretien-today-aprem">Entretien --</span>
             </div>
         </div>
 
@@ -432,10 +459,10 @@
             </div>
             <div class="card-setting-container">
                 <div class="card-setting" id="setting-tomorrow-matin">--</div>
+                <span class="badge hidden" id="badge-tomorrow-matin">Plage Optimale</span>
             </div>
             <div class="card-footer">
                 <span class="water-temp" id="water-tomorrow-matin">Eau --°C</span>
-                <span class="badge hidden" id="badge-tomorrow-matin">Plage Optimale</span>
             </div>
         </div>
 
@@ -454,10 +481,11 @@
             </div>
             <div class="card-setting-container">
                 <div class="card-setting" id="setting-tomorrow-aprem">--</div>
+                <span class="badge hidden" id="badge-tomorrow-aprem">Plage Optimale</span>
             </div>
             <div class="card-footer">
                 <span class="water-temp" id="water-tomorrow-aprem">Eau --°C</span>
-                <span class="badge hidden" id="badge-tomorrow-aprem">Plage Optimale</span>
+                <span class="entretien-pill hidden" id="entretien-tomorrow-aprem">Entretien --</span>
             </div>
         </div>
 
@@ -494,12 +522,12 @@
                 </div>
             </div>
 
-            <div class="card-setting-container" style="padding-top: 10px;">
+            <div class="card-setting-container" style="padding-top: 8px;">
                 <div class="card-setting" id="setting-manuelle">--</div>
+                <span class="badge hidden" id="badge-manuelle">Plage Optimale</span>
             </div>
             <div class="card-footer">
                 <span class="water-temp" id="water-manuelle">Eau --°C</span>
-                <span class="badge hidden" id="badge-manuelle">Plage Optimale</span>
             </div>
         </div>
 
@@ -520,38 +548,77 @@
                 return Math.floor(val + 0.5);
             }
 
-            function getWeekdayName(offsetDays) {
-                const d = new Date();
-                d.setDate(d.getDate() + offsetDays);
-                return JOURS[d.getDay()];
+            function formatFrenchNumber(num) {
+                const clean = Math.round(num * 100) / 100;
+                return String(clean).replace('.', ',');
             }
 
-            function formatDateISO(offsetDays) {
+            function getOffsetDate(offsetDays) {
                 const d = new Date();
                 d.setDate(d.getDate() + offsetDays);
-                const year = d.getFullYear();
-                const month = String(d.getMonth() + 1).padStart(2, '0');
-                const day = String(d.getDate()).padStart(2, '0');
+                return d;
+            }
+
+            function getWeekdayName(offsetDays) {
+                return JOURS[getOffsetDate(offsetDays).getDay()];
+            }
+
+            function formatDateISO(dateObj) {
+                const year = dateObj.getFullYear();
+                const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const day = String(dateObj.getDate()).padStart(2, '0');
                 return `${year}-${month}-${day}`;
             }
 
-            function resolveReglage(temp) {
-                if (temp >= 19) return { reglage: "Coupé", eau: "off", optimal: false };
-                if (temp >= 16 && temp <= 18) return { reglage: "0,75", eau: "44°C", optimal: false };
-                if (temp >= 13 && temp <= 15) return { reglage: "1", eau: "45°C", optimal: false };
-                if (temp >= 10 && temp <= 12) return { reglage: "1,25", eau: "45,8°C", optimal: false };
-                if (temp === 9) return { reglage: "1,5", eau: "46,5°C", optimal: false };
-                if (temp === 8) return { reglage: "1,75", eau: "47,3°C", optimal: false };
-                if (temp === 7) return { reglage: "2", eau: "48°C", optimal: true };
-                if (temp === 6) return { reglage: "2,25", eau: "50°C", optimal: true };
-                if (temp === 5) return { reglage: "2,5", eau: "52°C", optimal: true };
-                if (temp >= 3 && temp <= 4) return { reglage: "2,75", eau: "54°C", optimal: false };
-                if (temp === 2) return { reglage: "3", eau: "56°C", optimal: false };
-                if (temp === 1) return { reglage: "3,25", eau: "58°C", optimal: false };
-                if (temp === 0) return { reglage: "3,5", eau: "60°C", optimal: false };
-                if (temp >= -2 && temp <= -1) return { reglage: "3,75", eau: "62°C", optimal: false };
-                if (temp <= -3) return { reglage: "4", eau: "64°C", optimal: false };
-                return { reglage: "--", eau: "--°C", optimal: false };
+            // Détection saisonnière selon la date du jour concerné :
+            // Hiver : 1er novembre au 28/29 février (mois 11, 12, 1, 2)
+            // Mi-saison : 1er mars au 31 octobre (mois 3 à 10)
+            function isWinterDate(dateObj) {
+                const month = dateObj.getMonth() + 1;
+                return month === 11 || month === 12 || month === 1 || month === 2;
+            }
+
+            // Nouvelle loi d'eau avec bascule saisonnière automatique (sans tilde)
+            function resolveReglage(temp, isWinter) {
+                if (temp >= 19) return { reglage: "Coupé", value: null, eau: "off", optimal: false };
+                if (temp >= 16 && temp <= 18) return { reglage: "0,75", value: 0.75, eau: "44°C", optimal: false };
+                if (temp >= 13 && temp <= 15) return { reglage: "1", value: 1, eau: "45°C", optimal: false };
+                if (temp >= 10 && temp <= 12) {
+                    return isWinter
+                        ? { reglage: "1,5", value: 1.5, eau: "46,5°C", optimal: false }
+                        : { reglage: "1,25", value: 1.25, eau: "45,8°C", optimal: false };
+                }
+                if (temp === 9) {
+                    return isWinter
+                        ? { reglage: "1,75", value: 1.75, eau: "47,3°C", optimal: false }
+                        : { reglage: "1,5", value: 1.5, eau: "46,5°C", optimal: false };
+                }
+                if (temp === 8) return { reglage: "1,75", value: 1.75, eau: "47,3°C", optimal: false };
+                if (temp === 7) return { reglage: "2", value: 2, eau: "48°C", optimal: true };
+                if (temp === 6) return { reglage: "2,25", value: 2.25, eau: "50°C", optimal: true };
+                if (temp === 5) return { reglage: "2,5", value: 2.5, eau: "52°C", optimal: true };
+                if (temp >= 3 && temp <= 4) return { reglage: "2,75", value: 2.75, eau: "54°C", optimal: false };
+                if (temp === 2 || temp === 1) {
+                    return isWinter
+                        ? { reglage: "3", value: 3, eau: "56°C", optimal: false }
+                        : { reglage: "2,75", value: 2.75, eau: "54°C", optimal: false };
+                }
+                if (temp === 0) {
+                    return isWinter
+                        ? { reglage: "3,25", value: 3.25, eau: "58°C", optimal: false }
+                        : { reglage: "3", value: 3, eau: "56°C", optimal: false };
+                }
+                if (temp >= -2 && temp <= -1) {
+                    return isWinter
+                        ? { reglage: "3,5", value: 3.5, eau: "60°C", optimal: false }
+                        : { reglage: "3,25", value: 3.25, eau: "58°C", optimal: false };
+                }
+                if (temp <= -3) {
+                    return isWinter
+                        ? { reglage: "3,75", value: 3.75, eau: "62°C", optimal: false }
+                        : { reglage: "3,5", value: 3.5, eau: "60°C", optimal: false };
+                }
+                return { reglage: "--", value: null, eau: "--°C", optimal: false };
             }
 
             function setDayLabels() {
@@ -590,7 +657,7 @@
                 updateSliderVisuals(val);
                 document.getElementById('temp-manuelle').textContent = `${val}°C`;
 
-                const result = resolveReglage(val);
+                const result = resolveReglage(val, isWinterDate(new Date()));
                 const settingEl = document.getElementById('setting-manuelle');
                 const waterEl = document.getElementById('water-manuelle');
                 const badgeEl = document.getElementById('badge-manuelle');
@@ -623,11 +690,12 @@
                 return temps.length ? temps.reduce((a, b) => a + b, 0) / temps.length : null;
             }
 
-            function updateWeatherCard(id, exactTemp) {
+            function updateWeatherCard(id, exactTemp, dateObj, showEntretien) {
                 const tempEl = document.getElementById(`temp-${id}`);
                 const settingEl = document.getElementById(`setting-${id}`);
                 const waterEl = document.getElementById(`water-${id}`);
                 const badgeEl = document.getElementById(`badge-${id}`);
+                const entretienEl = document.getElementById(`entretien-${id}`);
                 const cardEl = document.getElementById(`card-${id}`);
 
                 if (exactTemp === null || exactTemp === undefined) {
@@ -635,6 +703,7 @@
                     settingEl.textContent = "--";
                     waterEl.textContent = "Eau --°C";
                     badgeEl.classList.add('hidden');
+                    if (entretienEl) entretienEl.classList.add('hidden');
                     cardEl.classList.remove('cutoff');
                     return;
                 }
@@ -642,15 +711,22 @@
                 const roundedTemp = customRound(exactTemp);
                 tempEl.textContent = `${roundedTemp}°C`;
 
-                const result = resolveReglage(roundedTemp);
+                const result = resolveReglage(roundedTemp, isWinterDate(dateObj));
                 settingEl.textContent = result.reglage;
 
                 if (result.reglage === "Coupé") {
                     cardEl.classList.add('cutoff');
                     waterEl.textContent = "Chauffage coupé";
+                    if (entretienEl) entretienEl.classList.add('hidden');
                 } else {
                     cardEl.classList.remove('cutoff');
                     waterEl.textContent = `Eau ${result.eau}`;
+
+                    if (showEntretien && entretienEl && result.value !== null) {
+                        const entretienVal = Math.max(0.75, result.value - 0.5);
+                        entretienEl.textContent = `Entretien ${formatFrenchNumber(entretienVal)}`;
+                        entretienEl.classList.remove('hidden');
+                    }
                 }
 
                 badgeEl.classList.toggle('hidden', !result.optimal);
@@ -668,13 +744,16 @@
                     const data = await response.json();
                     weatherData = data.hourly;
 
-                    const todayISO = formatDateISO(0);
-                    const tomorrowISO = formatDateISO(1);
+                    const todayDate = getOffsetDate(0);
+                    const tomorrowDate = getOffsetDate(1);
+                    const todayISO = formatDateISO(todayDate);
+                    const tomorrowISO = formatDateISO(tomorrowDate);
 
-                    updateWeatherCard('today-matin', computePeriodAverage(todayISO, 6, 9));
-                    updateWeatherCard('today-aprem', computePeriodAverage(todayISO, 10, 20));
-                    updateWeatherCard('tomorrow-matin', computePeriodAverage(tomorrowISO, 6, 9));
-                    updateWeatherCard('tomorrow-aprem', computePeriodAverage(tomorrowISO, 10, 20));
+                    // AM : 6h à 9h inclus | PM : 11h à 20h inclus
+                    updateWeatherCard('today-matin', computePeriodAverage(todayISO, 6, 9), todayDate, false);
+                    updateWeatherCard('today-aprem', computePeriodAverage(todayISO, 11, 20), todayDate, true);
+                    updateWeatherCard('tomorrow-matin', computePeriodAverage(tomorrowISO, 6, 9), tomorrowDate, false);
+                    updateWeatherCard('tomorrow-aprem', computePeriodAverage(tomorrowISO, 11, 20), tomorrowDate, true);
 
                     // Réglage par défaut de la partie Manuel sur la température actuelle
                     if (!userTouchedSlider && data.current && typeof data.current.temperature_2m === 'number') {
